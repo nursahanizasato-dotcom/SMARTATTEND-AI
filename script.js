@@ -70,6 +70,8 @@ showResult(result);
 
     }catch(err){
 
+        console.error(err);
+        
         document.getElementById("status").className="status error";
 
         document.getElementById("status").innerHTML=err.message;
