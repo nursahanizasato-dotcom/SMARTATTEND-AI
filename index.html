@@ -1,9 +1,62 @@
 <!DOCTYPE html>
-<html>
+<html lang="ms">
+
 <head>
-    <title>SMARTATTEND AI</title>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>SMARTATTEND AI</title>
+
+<link rel="stylesheet" href="style.css">
+
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+
 </head>
+
 <body>
-    <h1>SMARTATTEND AI Berjaya!</h1>
+
+<div class="container">
+
+<div class="header">
+
+<h1>SMARTATTEND AI</h1>
+
+<p>SMK Konven St. Cecilia</p>
+
+</div>
+
+<div id="reader"></div>
+
+<div id="status" class="status">
+
+📷 Memuatkan kamera...
+
+</div>
+
+<div id="studentCard" class="student-card" style="display:none;">
+
+<div id="studentName" class="student-name"></div>
+
+<div id="studentTingkatan" class="student-class"></div>
+
+<div id="studentClass" class="student-class"></div>
+
+<div id="studentTime" class="student-time"></div>
+
+</div>
+
+</div>
+
+<audio id="successSound">
+
+<source src="https://actions.google.com/sounds/v1/cartoon/clang_and_wobble.ogg" type="audio/ogg">
+
+</audio>
+
+<script src="script.js"></script>
+
 </body>
+
 </html>
