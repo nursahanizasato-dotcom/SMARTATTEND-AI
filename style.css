@@ -1,1 +1,11 @@
+body{
+   background:#081a33;
+}
 
+.container{
+   width:95%;
+}
+
+.header h1{
+   color:#FFD700;
+}
