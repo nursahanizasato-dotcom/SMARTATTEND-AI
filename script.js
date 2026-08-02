@@ -41,7 +41,9 @@ async function onScanSuccess(decodedText){
 
     lastScan = decodedText;
 
-    document.getElementById("status").innerHTML = "⏳ Memproses...";
+    // Paparkan QR yang berjaya dibaca
+    document.getElementById("status").innerHTML =
+    "QR Dikesan: " + decodedText + "<br>⏳ Memproses...";
 
     try{
 
@@ -61,7 +63,10 @@ async function onScanSuccess(decodedText){
 
         const result = await response.json();
 
-        showResult(result);
+        document.getElementById("status").innerHTML +=
+        "<br>Server membalas: " + JSON.stringify(result);
+
+showResult(result);
 
     }catch(err){
 
