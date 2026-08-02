@@ -1,4 +1,5 @@
-const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbwbep_3qaBAv3CQKJEeRXKda2vcHwvq9yQbG6RrvNVjfRAR2nQ4JyHI72aQjD-MJyj6sg/exec";
+const WEB_APP_URL =
+"https://script.google.com/macros/s/AKfycbwbep_3qaBAv3CQKJEeRXKda2vcHwvq9yQbG6RrvNVjfRAR2nQ4JyHI72aQjD-MJyj6sg/exec";
 
 let scanner = null;
 let lastScan = "";
@@ -7,17 +8,25 @@ async function startScanner() {
 
     const status = document.getElementById("status");
 
+    status.className = "status";
+    status.innerHTML = "📷 Membuka kamera...";
+
     try {
 
         scanner = new Html5Qrcode("reader");
 
         await scanner.start(
 
-            { facingMode: "environment" },
+            {
+                facingMode: "environment"
+            },
 
             {
                 fps: 10,
-                qrbox: 260
+                qrbox: {
+                    width: 260,
+                    height: 260
+                }
             },
 
             onScanSuccess
@@ -26,98 +35,148 @@ async function startScanner() {
 
         status.innerHTML = "📷 Sila scan QR Code";
 
-    } catch(err){
+    }
+
+    catch(err){
+
+        console.log(err);
 
         status.className = "status error";
+
         status.innerHTML = err.message;
 
     }
 
 }
 
-async function onScanSuccess(decodedText){
+async function onScanSuccess(decodedText) {
 
-    if(decodedText === lastScan) return;
+    if (decodedText === lastScan) return;
 
     lastScan = decodedText;
 
-    // Paparkan QR yang berjaya dibaca
-    document.getElementById("status").innerHTML =
-    "QR Dikesan: " + decodedText + "<br>⏳ Memproses...";
+    const status = document.getElementById("status");
 
-    try{
+    status.className = "status";
 
-        const response = await fetch(WEB_APP_URL,{
+    status.innerHTML = "⏳ Memproses...";
 
-            method:"POST",
+    try {
 
-            headers:{
-                "Content-Type":"application/json"
+        // Hentikan scanner sementara
+        if (scanner) {
+            await scanner.stop();
+            await scanner.clear();
+            scanner = null;
+        }
+
+        const response = await fetch(WEB_APP_URL, {
+
+            method: "POST",
+
+            headers: {
+                "Content-Type": "application/json"
             },
 
-            body:JSON.stringify({
-                qrId:decodedText
+            body: JSON.stringify({
+                qrId: decodedText
             })
 
         });
 
         const result = await response.json();
 
-        document.getElementById("status").innerHTML +=
-        "<br>Server membalas: " + JSON.stringify(result);
+        showResult(result);
 
-showResult(result);
+    }
 
-    }catch(err){
+    catch (err) {
 
         console.error(err);
-        
-        document.getElementById("status").className="status error";
 
-        document.getElementById("status").innerHTML=err.message;
+        status.className = "status error";
 
-        lastScan="";
+        status.innerHTML = "❌ " + err.message;
+
+        lastScan = "";
+
+        setTimeout(function () {
+
+            startScanner();
+
+        }, 1500);
 
     }
 
 }
 
-function showResult(result){
+function showResult(result) {
 
-    const status=document.getElementById("status");
-    const card=document.getElementById("studentCard");
+    const status = document.getElementById("status");
+    const card = document.getElementById("studentCard");
 
-    if(result.status=="SUCCESS"){
+    if (result.status === "SUCCESS") {
 
-        status.className="status success";
-        status.innerHTML="✅ Kehadiran berjaya.";
+        status.className = "status success";
+        status.innerHTML = "✅ Kehadiran berjaya";
 
-        card.style.display="block";
+        card.style.display = "block";
 
-        document.getElementById("studentName").innerHTML=result.name;
-        document.getElementById("studentTingkatan").innerHTML="Tingkatan : "+result.tingkatan;
-        document.getElementById("studentClass").innerHTML="Kelas : "+result.class;
-        document.getElementById("studentTime").innerHTML=result.time;
+        document.getElementById("studentName").innerHTML = result.name;
+        document.getElementById("studentTingkatan").innerHTML =
+            "Tingkatan : " + result.tingkatan;
+        document.getElementById("studentClass").innerHTML =
+            "Kelas : " + result.class;
+        document.getElementById("studentTime").innerHTML =
+            "Masa : " + result.time;
 
         document.getElementById("successSound").play();
 
-    }else{
+    }
 
-        status.className="status error";
-        status.innerHTML=result.message;
-        card.style.display="none";
+    else if (result.status === "ALREADY") {
+
+        status.className = "status error";
+        status.innerHTML = "⚠️ Murid sudah hadir";
+
+        card.style.display = "block";
+
+        document.getElementById("studentName").innerHTML = result.name;
+        document.getElementById("studentTingkatan").innerHTML =
+            "Tingkatan : " + result.tingkatan;
+        document.getElementById("studentClass").innerHTML =
+            "Kelas : " + result.class;
+        document.getElementById("studentTime").innerHTML =
+            "Masa : " + result.time;
 
     }
 
-    setTimeout(function(){
+    else {
 
-        lastScan="";
-        status.className="status";
-        status.innerHTML="📷 Sila scan QR Code";
-        card.style.display="none";
+        status.className = "status error";
+        status.innerHTML = result.message || "QR Code tidak sah.";
 
-    },2500);
+        card.style.display = "none";
+
+    }
+
+    setTimeout(async function () {
+
+        lastScan = "";
+
+        card.style.display = "none";
+
+        status.className = "status";
+        status.innerHTML = "📷 Sila scan QR Code";
+
+        startScanner();
+
+    }, 2500);
 
 }
 
-window.onload = startScanner;
+window.addEventListener("load", function () {
+
+    startScanner();
+
+});
